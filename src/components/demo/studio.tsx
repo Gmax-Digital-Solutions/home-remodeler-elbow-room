@@ -32,7 +32,7 @@ export function Studio() {
         type="button"
         data-demo-banner=""
         onClick={() => setOpen(true)}
-        className="fixed right-2 bottom-3 z-40 rounded-md border-3 border-ink bg-white px-4 py-2.5 firm text-[15px] text-ink hover:bg-ink hover:text-white wide:right-4 wide:bottom-4 wide:px-5 wide:text-fine"
+        className="fixed right-2 bottom-3 z-40 rounded-md border-3 border-ink bg-white px-4 py-2.5 firm text-[15px] text-ink hover:bg-ink hover:text-white wide:right-4 wide:bottom-0 wide:rounded-b-none wide:border-b-0 wide:px-5 wide:py-1.5 wide:text-fine"
       >
         <span className="max-wide:hidden">Demo site. </span>Make it yours
       </button>
