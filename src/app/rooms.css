@@ -1,0 +1,580 @@
+/* A headline takes its width from the room, never the other way around. */
+[data-fit] {
+  contain: inline-size;
+}
+/* Each line of a headline. src/lib/fit.ts gives it the width that fills its room. */
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* ---- Top of the page ---- */
+
+.logo {
+  font: 900 31px/1 var(--font-loud);
+  font-stretch: 58%;
+  letter-spacing: 0.012em;
+  white-space: nowrap;
+  transition: font-stretch 500ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.logo:hover {
+  font-stretch: 100%;
+}
+.logo[data-long] {
+  font-size: 23px;
+}
+.logo[data-long]:hover {
+  font-stretch: 66%;
+}
+.nav-link {
+  padding-block: 16px;
+  font: 750 18px/1 var(--font-loud);
+  font-stretch: 92%;
+  white-space: nowrap;
+  transition: font-stretch 400ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.nav:hover .nav-link {
+  font-stretch: 72%;
+}
+.nav .nav-link:hover,
+.nav .nav-link[aria-current] {
+  font-stretch: 128%;
+}
+.menu {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  overflow-y: auto;
+  background: var(--c-orange);
+  color: var(--c-ink);
+}
+
+/* ---- A picture in a room. Widen the room and you see who else was there. ----
+   .stage  the whole width there is
+   .peek   the picture's own box: --a its shape, --fx and --fy who to keep in view, --h its height */
+
+.stage {
+  container-type: inline-size;
+}
+.peek {
+  --room: calc(var(--w) * 1cqw);
+  --iw: max(100cqw, var(--h) * var(--a));
+  --ih: calc(var(--iw) / var(--a));
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--h);
+  overflow: hidden;
+}
+.peek img {
+  position: absolute;
+  left: min(0px, max(var(--room) - var(--iw), var(--room) / 2 - var(--fx) * var(--iw)));
+  top: min(0px, max(var(--h) - var(--ih), var(--h) / 2 - var(--fy) * var(--ih)));
+  width: var(--iw);
+  height: var(--ih);
+  max-width: none;
+}
+/* The words under it. */
+.band {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: var(--band);
+  padding-inline: clamp(12px, 1.6vw, 28px);
+}
+
+/* ---- Home: the wall you push. --r is how far across it stands, --p how far it has been pushed ---- */
+
+.push {
+  --r: 50;
+  --p: 0;
+  --size: clamp(64px, 8.6vw, 164px);
+  --in: clamp(14px, 1.6vw, 30px);
+  --band: calc(var(--size) * 1.86 + 38px);
+  --tall: min(clamp(600px, 56vw, 980px), max(600px, 100vh - 78px));
+  position: relative;
+  height: var(--tall);
+  overflow: hidden;
+  background: var(--c-tomato);
+  touch-action: pan-y;
+}
+.push-room {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--r) * 1cqw);
+  overflow: hidden;
+  background: var(--c-tomato);
+}
+.push-photo {
+  --h: calc(var(--tall) - var(--band));
+  --iw: max(100cqw, var(--h) * var(--a));
+  --ih: calc(var(--iw) / var(--a));
+  --room: calc(var(--r) * 1cqw);
+  /* Close in on her face to begin with, then drift to where everybody shows. */
+  --tight: calc(var(--room) / 2 - var(--fx) * var(--iw));
+  --wide: calc((100cqw - var(--iw)) * 0.55);
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--h);
+  overflow: hidden;
+}
+.push-photo img {
+  position: absolute;
+  left: min(
+    0px,
+    max(var(--room) - var(--iw), var(--tight) + (var(--wide) - var(--tight)) * var(--p))
+  );
+  top: min(0px, (var(--h) - var(--ih)) * 0.3);
+  width: var(--iw);
+  height: var(--ih);
+  max-width: none;
+}
+.push-words {
+  position: absolute;
+  inset: auto 0 16px;
+  padding-inline: var(--in);
+  font-size: var(--size);
+}
+.push-wall {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc((100 - var(--r)) * 1cqw);
+  overflow: hidden;
+  background: var(--c-pink);
+}
+.push-wall > .loud {
+  position: absolute;
+  inset: clamp(20px, 3vw, 54px) 0 auto;
+  padding: 0 var(--in) 0 clamp(50px, 5vw, 92px);
+  font-size: clamp(72px, 10.4vw, 196px);
+}
+.push-note {
+  position: absolute;
+  inset: auto var(--in) clamp(22px, 2.6vw, 46px) clamp(50px, 5vw, 92px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  transition: opacity 250ms;
+}
+.push[data-far] .push-note {
+  opacity: 0;
+  visibility: hidden;
+}
+.grip {
+  position: absolute;
+  z-index: 4;
+  inset: 0 auto 0 min(100cqw - 26px, var(--r) * 1cqw);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  margin-left: -32px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.knob {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-inline: -6px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  color: #ffffff;
+  font: 800 17px/1 var(--font-loud);
+  font-stretch: 80%;
+  transition:
+    font-stretch 300ms,
+    transform 300ms,
+    opacity 300ms;
+}
+.grip:focus-visible {
+  outline: none;
+}
+.grip:focus-visible .knob {
+  outline: 4px solid var(--c-ink);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #ffffff;
+}
+.grip:hover .knob,
+button.knob:hover {
+  font-stretch: 120%;
+}
+.grip:active .knob,
+button.knob:active {
+  transform: scaleX(0.82);
+}
+
+/* ---- Home: how many for dinner ---- */
+
+.seats {
+  display: flex;
+  align-items: flex-end;
+  height: clamp(200px, 21vw, 360px);
+  overflow: hidden;
+  transition: width 800ms cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.seat {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+}
+.seat .loud {
+  width: 100%;
+  padding-inline: 6%;
+  font-size: clamp(26px, 3.1vw, 56px);
+  text-align: center;
+}
+
+/* ---- Panels: whoever you point at gets elbow room ---- */
+
+.panels {
+  --grow: 3.4;
+  display: flex;
+  height: clamp(460px, 50vw, 900px);
+}
+.panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  transition: flex-grow 800ms cubic-bezier(0.25, 1.15, 0.35, 1);
+}
+.panel[aria-pressed="true"] {
+  flex-grow: var(--grow);
+  cursor: default;
+}
+.panel:focus-visible {
+  outline-offset: -8px;
+}
+.panel img {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: auto;
+  min-width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  transform: translateX(var(--shift, -50%));
+}
+.panel-name {
+  display: flex;
+  align-items: center;
+  height: 1.15em;
+  line-height: 1;
+}
+
+/* ---- What we do: three walls you can take out ---- */
+
+.house {
+  --plan: clamp(430px, 39vw, 720px);
+  --thick: 14px;
+  position: relative;
+  border-block: 14px solid var(--c-ink);
+}
+.plan {
+  --band: clamp(84px, 9.4vw, 170px);
+  --h: calc(var(--plan) - var(--band));
+  position: relative;
+  display: flex;
+  height: var(--plan);
+  overflow: hidden;
+  background: var(--c-mint);
+}
+.room {
+  position: relative;
+  flex: none;
+  width: calc(var(--w) * 1cqw);
+  height: 100%;
+  overflow: hidden;
+  transition: --w 900ms cubic-bezier(0.3, 1.12, 0.35, 1);
+}
+.plan .band {
+  font-size: clamp(40px, 5vw, 94px);
+}
+.downstairs {
+  position: relative;
+  display: flex;
+  height: clamp(150px, 15vw, 280px);
+}
+.living {
+  position: relative;
+  flex: none;
+  width: 60cqw;
+  overflow: hidden;
+  background: var(--c-pink);
+  transition: background-color 600ms;
+}
+.living[data-open="true"] {
+  background: var(--c-tomato);
+}
+.living .band {
+  height: 100%;
+  padding-top: clamp(26px, 3vw, 44px);
+  font-size: clamp(44px, 6.4vw, 120px);
+}
+.bar {
+  position: absolute;
+  z-index: 3;
+  background: var(--c-ink);
+  transition: transform 600ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+.bar[data-way="up"] {
+  inset-block: 0;
+  width: var(--thick);
+  margin-left: calc(var(--thick) / -2);
+}
+.bar[data-way="across"] {
+  left: 0;
+  top: calc(var(--thick) / -2);
+  height: var(--thick);
+}
+.bar[data-out="true"][data-way="up"] {
+  transform: scaleY(0);
+}
+.bar[data-out="true"][data-way="across"] {
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+.house .knob {
+  position: absolute;
+  z-index: 4;
+  margin: -38px 0 0 -38px;
+}
+.house .knob[data-out="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.3);
+}
+.toggle {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 18px 20px;
+  border: 4px solid var(--c-ink);
+  border-radius: 6px;
+  text-align: left;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.toggle b {
+  display: block;
+  margin-bottom: 8px;
+  font: 800 25px/1.05 var(--font-loud);
+  font-stretch: 76%;
+  transition: font-stretch 350ms;
+}
+.toggle:hover b {
+  font-stretch: 92%;
+}
+.toggle[aria-pressed="true"] {
+  background: var(--c-ink);
+  color: #ffffff;
+}
+
+/* ---- The messy part: your half and ours ---- */
+
+.weeks {
+  --tall: clamp(500px, 46vw, 820px);
+  --size: clamp(46px, 6.4vw, 122px);
+  --band: calc(var(--size) * 1.95 + 26px);
+  --h: calc(var(--tall) - var(--band));
+  --thick: 14px;
+  position: relative;
+  height: var(--tall);
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--c-ink);
+}
+.weeks .band {
+  font-size: var(--size);
+}
+.yours,
+.ours {
+  position: absolute;
+  inset-block: 0;
+  overflow: hidden;
+  transition: --w 800ms cubic-bezier(0.3, 1.15, 0.35, 1);
+}
+.yours {
+  left: 0;
+  width: calc(var(--w) * 1cqw);
+}
+.ours {
+  right: calc(var(--thick) * -1);
+  width: calc(var(--w) * 1cqw + var(--thick));
+  border-left: var(--thick) solid var(--c-ink);
+  background: #ffffff;
+}
+.yours .peek {
+  opacity: 0;
+  transition: opacity 500ms;
+}
+.yours .peek[data-on="true"] {
+  opacity: 1;
+}
+.range {
+  display: block;
+  width: 100%;
+  height: 52px;
+  accent-color: var(--c-pink);
+}
+.message {
+  max-width: 100%;
+  padding: 20px 26px 22px;
+  border-radius: 6px;
+  font-size: clamp(20px, 1.7vw, 28px);
+  line-height: 1.35;
+}
+.find {
+  border-top: 4px solid var(--c-ink);
+}
+.find:last-child {
+  border-bottom: 4px solid var(--c-ink);
+}
+.find summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 84px;
+  font: 800 clamp(24px, 2.3vw, 40px)/1 var(--font-loud);
+  font-stretch: 76%;
+  list-style: none;
+  cursor: pointer;
+  transition: font-stretch 400ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.find summary::-webkit-details-marker {
+  display: none;
+}
+.find summary:hover {
+  font-stretch: 88%;
+}
+.find summary span {
+  font-size: 0.75em;
+  text-align: right;
+}
+
+/* ---- Who's coming: who's in the kitchen today ---- */
+
+.today {
+  display: flex;
+  height: clamp(460px, 46vw, 820px);
+  overflow: hidden;
+}
+.person {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  transition: flex-grow 800ms cubic-bezier(0.3, 1.1, 0.35, 1);
+}
+.person[data-here="false"] {
+  flex-grow: 0.05;
+}
+.person .loud {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  height: 1.4em;
+  padding-inline: clamp(8px, 1.1vw, 20px);
+  font-size: clamp(44px, 5vw, 94px);
+}
+
+/* ---- Have us over: the sign ---- */
+
+.sign {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+  min-height: 620px;
+  max-height: 900px;
+  padding: 30px clamp(24px, 3.4vw, 64px);
+  background: var(--c-tomato);
+}
+.sign .loud {
+  font-size: clamp(60px, 7.4vw, 136px);
+}
+
+/* ---- Phones ---- */
+
+@media (width < 56.3125rem) {
+  .push {
+    --r: 58;
+    --size: min(17vw, 130px);
+    --band: calc(var(--size) * 2.79 + 28px);
+    --tall: min(170vw, 1000px);
+  }
+  .push-wall > .loud {
+    top: 16px;
+    padding-left: 40px;
+    font-size: min(15vw, 110px);
+  }
+  .push-note {
+    display: none;
+  }
+  .grip .knob {
+    width: 62px;
+    height: 62px;
+    margin-inline: 1px;
+    font-size: 14px;
+  }
+  .seats {
+    height: 150px;
+  }
+  .panels {
+    height: min(108vw, 820px);
+  }
+  .house {
+    --plan: 108vw;
+    --thick: 10px;
+  }
+  .downstairs {
+    height: 44vw;
+  }
+  .house .knob {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    font-size: 15px;
+  }
+  .toggle {
+    min-height: 0;
+  }
+  .weeks {
+    --tall: 150vw;
+    --band: calc(var(--size) * 1.95 + 20px);
+    --thick: 10px;
+  }
+  .message {
+    min-width: 80%;
+  }
+  .today {
+    height: 128vw;
+  }
+  .person .loud {
+    font-size: min(11vw, 60px);
+  }
+  .sign {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 34px var(--spacing-gutter);
+  }
+  .sign .loud {
+    font-size: min(17vw, 110px);
+  }
+}

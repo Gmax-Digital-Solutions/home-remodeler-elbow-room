@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "./rooms.css" layer(components);
+
+/*
+ * Colors come from src/config/palettes.ts. Sizes and shapes are set here.
+ * No tints, no gradients and no shadows: every color is a whole wall.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-tomato: var(--c-tomato);
+  --color-pink: var(--c-pink);
+  --color-orange: var(--c-orange);
+  --color-mint: var(--c-mint);
+  --color-ink: var(--c-ink);
+  --font-sans: var(--font-body), Arial, sans-serif;
+  --font-loud: var(--font-headline), Impact, sans-serif;
+}
+
+@theme {
+  /* Where the links give way to the Menu button, and where the columns stack. */
+  --breakpoint-nav: 66.3125rem;
+  --breakpoint-wide: 56.3125rem;
+
+  /* Page edges, and the space above a section. */
+  --spacing-gutter: clamp(20px, 4.4vw, 80px);
+  --spacing-gap: clamp(80px, 8vw, 150px);
+
+  /* Four sizes, far apart, so nobody wonders which one matters. */
+  --text-huge: clamp(64px, 8.6vw, 164px);
+  --text-big: clamp(52px, 6.2vw, 118px);
+  --text-mid: clamp(28px, 2.6vw, 46px);
+  --text-lead: clamp(20px, 1.6vw, 27px);
+  --text-lead--line-height: 1.36;
+  --text-body: 20px;
+  --text-body--line-height: 1.42;
+  --text-fine: 17px;
+  --text-fine--line-height: 1.42;
+}
+
+@media (width < 56.3125rem) {
+  :root {
+    --text-huge: min(17vw, 130px);
+    --text-big: min(15vw, 104px);
+    --text-body: 19px;
+  }
+}
+
+/* How wide a room is, as a share of the picture it's in. Registered, so it can move smoothly. */
+@property --w {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 100;
+}
+
+@layer base {
+  html {
+    background: var(--c-ink);
+  }
+  body {
+    position: relative;
+    overflow-x: clip;
+    background: var(--c-pink);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 500;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  button {
+    cursor: pointer;
+  }
+  legend {
+    padding: 0;
+  }
+  :focus-visible {
+    outline: 4px solid var(--focus, var(--c-ink));
+    outline-offset: 4px;
+  }
+}
+
+/* The loud typeface. One file that stretches from half width to one and a half. */
+@utility loud {
+  font-family: var(--font-loud);
+  font-weight: 900;
+  font-stretch: 75%;
+  letter-spacing: -0.008em;
+  line-height: 0.93;
+}
+/* The same typeface for small things: buttons, prices, questions. */
+@utility firm {
+  font-family: var(--font-loud);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+/* Point at a button and its word takes the room. Set the width with w-*, so nothing moves. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  height: 66px;
+  padding-bottom: 2px;
+  border-radius: 6px;
+  background: var(--c-ink);
+  color: #ffffff;
+  font: 800 21px/1 var(--font-loud);
+  font-stretch: 78%;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: font-stretch 450ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  &:hover {
+    font-stretch: 122%;
+  }
+  &:active {
+    font-stretch: 60%;
+  }
+}
+@utility btn-loud {
+  background: var(--c-tomato);
+  color: var(--c-ink);
+}
+@utility btn-small {
+  height: 52px;
+  font-size: 18px;
+}
+@utility step {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 6px;
+  background: var(--c-ink);
+  color: #ffffff;
+  font: 800 34px/1 var(--font-loud);
+}
+/* A choice. Pressed ones fill in. */
+@utility chip {
+  min-height: 60px;
+  padding: 0 24px;
+  border: 4px solid var(--c-ink);
+  border-radius: 6px;
+  color: var(--c-ink);
+  font: 800 20px/1 var(--font-loud);
+  font-stretch: 78%;
+  transition: font-stretch 350ms;
+  &:hover {
+    font-stretch: 96%;
+  }
+  &[aria-pressed="true"] {
+    background: var(--c-ink);
+    color: #ffffff;
+  }
+}
+@utility field {
+  display: block;
+  width: 100%;
+  height: 64px;
+  padding: 0 18px;
+  border: 4px solid var(--c-ink);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--c-ink);
+  font-weight: 500;
+  font-size: 21px;
+}
+@utility ruled {
+  > * {
+    padding-block: 11px;
+    border-top: 3px solid currentColor;
+  }
+}
+/* Whatever is inside sits on a dark wall, so the focus ring turns light. */
+@utility on-ink {
+  --focus: var(--c-pink);
+  background: var(--c-ink);
+  color: var(--c-pink);
+}
+
+/* Headlines wait a moment for their typeface, so nobody sees them jump. */
+html[data-fitting] [data-fit] {
+  visibility: hidden;
+}
+
+/* The page stays put behind the open menu. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
